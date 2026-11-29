@@ -333,7 +333,7 @@ button:hover {
   }
 
   body::after {
-    content: "スマートフォンを横向きにして遊んでね！";
+    content: "スマホを横向きにして遊んでね！";
     position: fixed;
     inset: 0;
     display: flex;
