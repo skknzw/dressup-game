@@ -1,4 +1,3 @@
-
 // 衣装・背景データ
 const items = [
   // 髪型
@@ -470,13 +469,6 @@ if (claimItem) {
   }
 }
 
-// Canvasへの書き出しを可能にするため、キャラクター画像はCORSモードで読み込む
-// ※ HTML側にもcrossorigin="anonymous"を指定し、初期画像の読み込み前に適用する
-const characterImages = document.querySelectorAll(".character img");
-characterImages.forEach(image => {
-  image.crossOrigin = "anonymous";
-});
-
 // 最初の表示
 setInitialItems();
 updateTopBottomOrder();
@@ -487,32 +479,41 @@ renderItems();
 // =========================
 // コーデ画像のJPEG保存
 // =========================
-const saveCoordinateButton = document.getElementById("save-coordinate-button");
-const saveModal = document.getElementById("save-modal");
-const savedCoordinatePreview = document.getElementById("saved-coordinate-preview");
-const downloadJpegButton = document.getElementById("download-jpeg-button");
-const closeSaveModalButton = document.getElementById("close-save-modal-button");
+
+const saveCoordinateButton =
+  document.getElementById("save-coordinate-button");
+
+const saveModal =
+  document.getElementById("save-modal");
+
+const savedCoordinatePreview =
+  document.getElementById("saved-coordinate-preview");
+
+const downloadJpegButton =
+  document.getElementById("download-jpeg-button");
+
+const closeSaveModalButton =
+  document.getElementById("close-save-modal-button");
 
 let currentJpegBlob = null;
 let currentJpegUrl = null;
 
+// 画像が読み込まれるまで待つ
 function waitForImage(image) {
-  // 読み込み済みなら即時に進む。読み込み失敗も待ち続けずエラーにする
-  if (image.complete) {
-    if (image.naturalWidth > 0) return Promise.resolve();
-    return Promise.reject(
-      new Error(`画像を読み込めませんでした: ${image.src || image.id}`)
-    );
+  if (image.complete && image.naturalWidth > 0) {
+    return Promise.resolve();
   }
 
   return new Promise((resolve, reject) => {
     image.addEventListener("load", resolve, { once: true });
+
     image.addEventListener("error", () => {
-      reject(new Error(`画像を読み込めませんでした: ${image.src || image.id}`));
+      reject(new Error(`画像を読み込めませんでした: ${image.src}`));
     }, { once: true });
   });
 }
 
+// CSSのobject-fitに合わせて画像をcanvasへ描画
 function drawImageFitted(context, image, width, height) {
   const fit = getComputedStyle(image).objectFit || "contain";
 
@@ -525,8 +526,10 @@ function drawImageFitted(context, image, width, height) {
   const canvasRatio = width / height;
 
   if (fit === "cover") {
-    let sx = 0, sy = 0;
-    let sw = image.naturalWidth, sh = image.naturalHeight;
+    let sx = 0;
+    let sy = 0;
+    let sw = image.naturalWidth;
+    let sh = image.naturalHeight;
 
     if (imageRatio > canvasRatio) {
       sw = image.naturalHeight * canvasRatio;
@@ -536,7 +539,12 @@ function drawImageFitted(context, image, width, height) {
       sy = (image.naturalHeight - sh) / 2;
     }
 
-    context.drawImage(image, sx, sy, sw, sh, 0, 0, width, height);
+    context.drawImage(
+      image,
+      sx, sy, sw, sh,
+      0, 0, width, height
+    );
+
     return;
   }
 
@@ -550,33 +558,41 @@ function drawImageFitted(context, image, width, height) {
     drawWidth = height * imageRatio;
   }
 
+  const x = (width - drawWidth) / 2;
+  const y = (height - drawHeight) / 2;
+
   context.drawImage(
     image,
-    (width - drawWidth) / 2,
-    (height - drawHeight) / 2,
+    x,
+    y,
     drawWidth,
     drawHeight
   );
 }
 
+// 現在画面に表示されているレイヤーを合成
 async function createCoordinateJpeg() {
   const character = document.querySelector(".character");
   const images = Array.from(character.querySelectorAll("img"));
 
-  const visibleImages = images.filter(image =>
-    !image.hidden &&
-    image.getAttribute("src") &&
-    getComputedStyle(image).display !== "none"
-  );
+  const visibleImages = images.filter(image => {
+    return !image.hidden &&
+      image.getAttribute("src") &&
+      getComputedStyle(image).display !== "none";
+  });
 
   await Promise.all(visibleImages.map(waitForImage));
 
+  // キャラクターの比率を保った高解像度画像（68:88）
   const canvas = document.createElement("canvas");
   canvas.width = 680;
   canvas.height = 880;
 
   const context = canvas.getContext("2d");
-  if (!context) throw new Error("画像を作成できませんでした。");
+
+  if (!context) {
+    throw new Error("画像を作成できませんでした。");
+  }
 
   // JPEGには透明部分がないため、背景色を敷く
   context.fillStyle = "#fff9fb";
@@ -587,69 +603,97 @@ async function createCoordinateJpeg() {
     .map((image, index) => ({
       image,
       index,
-      zIndex: Number.parseInt(getComputedStyle(image).zIndex, 10) || 0
+      zIndex: Number.parseInt(
+        getComputedStyle(image).zIndex,
+        10
+      ) || 0
     }))
-    .sort((a, b) => a.zIndex - b.zIndex || a.index - b.index);
+    .sort((a, b) => {
+      return a.zIndex - b.zIndex || a.index - b.index;
+    });
 
   for (const entry of sortedImages) {
-    drawImageFitted(context, entry.image, canvas.width, canvas.height);
+    drawImageFitted(
+      context,
+      entry.image,
+      canvas.width,
+      canvas.height
+    );
   }
 
   return new Promise((resolve, reject) => {
     canvas.toBlob(blob => {
-      if (blob) resolve(blob);
-      else reject(new Error("JPEG画像の作成に失敗しました。"));
+      if (blob) {
+        resolve(blob);
+      } else {
+        reject(new Error("JPEG画像の作成に失敗しました。"));
+      }
     }, "image/jpeg", 0.88);
   });
 }
 
+// 「完成」ボタン：合成して大きく表示
 saveCoordinateButton.addEventListener("click", async () => {
   saveCoordinateButton.disabled = true;
-  const originalLabel = "コーデ画像を保存";
   saveCoordinateButton.textContent = "画像を作成中…";
 
   try {
     const blob = await createCoordinateJpeg();
 
-    if (currentJpegUrl) URL.revokeObjectURL(currentJpegUrl);
+    if (currentJpegUrl) {
+      URL.revokeObjectURL(currentJpegUrl);
+    }
 
     currentJpegBlob = blob;
     currentJpegUrl = URL.createObjectURL(blob);
+
     savedCoordinatePreview.src = currentJpegUrl;
     saveModal.hidden = false;
+
   } catch (error) {
-    console.error("コーデ画像の作成エラー:", error);
+    console.error(error);
+
     alert(
-      "画像を作成できませんでした。\n" +
-      (error && error.message ? error.message : "画像ファイルの読み込み状態を確認してください。")
+      "画像を作成できませんでした。画像ファイルの場所や読み込み状態を確認してね。"
     );
+
   } finally {
     saveCoordinateButton.disabled = false;
-    saveCoordinateButton.textContent = originalLabel;
+    saveCoordinateButton.textContent = "完成";
   }
 });
 
+// JPEGを端末へ保存
 downloadJpegButton.addEventListener("click", () => {
   if (!currentJpegBlob || !currentJpegUrl) return;
 
   const link = document.createElement("a");
   link.href = currentJpegUrl;
   link.download = "my-coordinate.jpg";
+
   document.body.appendChild(link);
   link.click();
   link.remove();
 });
 
+// ポップアップを閉じる
 function closeSaveModal() {
   saveModal.hidden = true;
 }
 
-closeSaveModalButton.addEventListener("click", closeSaveModal);
+closeSaveModalButton.addEventListener(
+  "click",
+  closeSaveModal
+);
 
 saveModal.addEventListener("click", event => {
-  if (event.target === saveModal) closeSaveModal();
+  if (event.target === saveModal) {
+    closeSaveModal();
+  }
 });
 
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && !saveModal.hidden) closeSaveModal();
+  if (event.key === "Escape" && !saveModal.hidden) {
+    closeSaveModal();
+  }
 });

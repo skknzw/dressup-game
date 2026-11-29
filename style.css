@@ -1,4 +1,3 @@
-
 /* =========================
    基本設定
 ========================= */
@@ -156,10 +155,30 @@ body {
   display: none;
 }
 
-/* リセットボタン */
+/* キャラクター操作ボタン */
+.character-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  margin-top: 8px;
+}
+
+#save-coordinate-button {
+  background: #d98eae;
+  color: white;
+  font-weight: bold;
+}
+
+#save-coordinate-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
 #reset-button {
   flex-shrink: 0;
-  margin-top: 12px;
+  margin-top: 3px;
 }
 
 /* =========================
@@ -394,39 +413,16 @@ button:hover {
   #reset-button {
     margin-top: 5px;
   }
-}
 
-
-/* =========================
-   キャラクター操作ボタン
-========================= */
-.character-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  flex-shrink: 0;
-  margin-top: 8px;
-}
-
-#save-coordinate-button {
-  background: #d98eae;
-  color: white;
-  font-weight: bold;
-}
-
-#save-coordinate-button:disabled {
-  opacity: 0.65;
-  cursor: wait;
-}
-
-#reset-button {
-  margin-top: 3px;
+  .character-buttons {
+    margin-top: 3px;
+  }
 }
 
 /* =========================
    完成画像のポップアップ
 ========================= */
+
 .save-modal[hidden] {
   display: none;
 }
@@ -461,6 +457,15 @@ button:hover {
   font-size: 18px;
 }
 
+/* スマホ向け説明文：通常は非表示 */
+.mobile-save-note {
+  display: none;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #806875;
+}
+
 #saved-coordinate-preview {
   display: block;
   width: auto;
@@ -486,11 +491,41 @@ button:hover {
   font-weight: bold;
 }
 
-@media screen and (max-width: 700px) and (orientation: landscape) {
-  .character-buttons {
-    margin-top: 3px;
+/* =========================
+   スマホのポップアップ
+========================= */
+
+@media screen and (max-width: 700px) {
+  .mobile-save-note {
+    display: block;
   }
 
+  .save-modal {
+    padding: 8px;
+  }
+
+  .save-modal-content {
+    width: min(94vw, 520px);
+    max-height: 96svh;
+    padding: 10px;
+    gap: 7px;
+  }
+
+  .save-modal-content h2 {
+    font-size: 17px;
+  }
+
+  #saved-coordinate-preview {
+    max-height: calc(96svh - 150px);
+  }
+
+  .save-modal-buttons {
+    gap: 5px;
+  }
+}
+
+/* スマホ横向き時 */
+@media screen and (max-width: 700px) and (orientation: landscape) {
   .save-modal-content {
     width: min(94vw, 420px);
     max-height: 96svh;
@@ -502,35 +537,33 @@ button:hover {
     font-size: 14px;
   }
 
+  .mobile-save-note {
+    font-size: 11px;
+  }
+
   #saved-coordinate-preview {
-    max-height: calc(96svh - 90px);
+    max-height: calc(96svh - 120px);
   }
 }
 
+/* スマホ縦向きで完成画像を大きく表示 */
+@media screen and (max-width: 700px) and (orientation: portrait) {
+  .save-modal-content {
+    width: min(94vw, 520px);
+    max-height: 96svh;
+    padding: 12px;
+    gap: 8px;
+  }
 
-/* 完成画面の補足文 */
-.save-modal-note {
-  margin: -5px 0 2px;
-  color: #806b74;
-  font-size: 12px;
-  line-height: 1.5;
-  text-align: center;
-}
+  .save-modal-content h2 {
+    font-size: 18px;
+  }
 
+  .mobile-save-note {
+    font-size: 13px;
+  }
 
-.save-modal-hint {
-  margin: -5px 0 2px;
-  color: #8a737d;
-  font-size: 11px;
-  line-height: 1.4;
-  font-weight: normal;
-}
-
-
-/* ポップアップ内の案内文 */
-.save-modal-hint {
-  margin: -5px 0 2px;
-  color: #806b74;
-  font-size: 12px;
-  line-height: 1.5;
+  #saved-coordinate-preview {
+    max-height: calc(96svh - 160px);
+  }
 }
