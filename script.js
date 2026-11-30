@@ -11,7 +11,7 @@ const items = [
     category: "hair",
     image: "images/hair001.png",
     thumbnail: "images/thumbnails/hair001.jpg",
-    color: "#ffebc4"
+    color: "#eddbb6"
   },
   {
     id: "hair002",
@@ -27,7 +27,7 @@ const items = [
     category: "hair",
     image: "images/hair003.png",
     thumbnail: "images/thumbnails/hair003.jpg",
-    color: "#ffb6e7"
+    color: "#ecb7db"
   },
   {
     id: "hair004",
@@ -35,7 +35,7 @@ const items = [
     category: "hair",
     image: "images/hair004.png",
     thumbnail: "images/thumbnails/hair004.jpg",
-    color: "#2861be"
+    color: "#1f5289"
   },
   {
     id: "hair005",
