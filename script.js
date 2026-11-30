@@ -11,7 +11,7 @@ const items = [
     category: "hair",
     image: "images/hair001.png",
     thumbnail: "images/thumbnails/hair001.jpg",
-    color: "#ffeecc"
+    color: "#ffebc4"
   },
   {
     id: "hair002",
@@ -19,7 +19,7 @@ const items = [
     category: "hair",
     image: "images/hair002.png",
     thumbnail: "images/thumbnails/hair002.jpg",
-    color: "#d6edff"
+    color: "#e3edff"
   },
   {
     id: "hair003",
@@ -37,6 +37,14 @@ const items = [
     thumbnail: "images/thumbnails/hair004.jpg",
     color: "#2861be"
   },
+  {
+    id: "hair005",
+    name: "ロング・前",
+    category: "hair",
+    image: "images/hair005.png",
+    thumbnail: "images/thumbnails/hair005.jpg",
+    color: "#997c77"
+  },
 
   // 後ろ髪
   {
@@ -49,7 +57,7 @@ const items = [
     image: "images/back003_original.png",
     thumbnail: "images/thumbnails/back003_original.jpg"
   },
-    {
+  {
     id: "back004",
     name: "ボブ・後",
     category: "backhair",
@@ -58,6 +66,16 @@ const items = [
     grayImage: "images/back004_gray.png",
     image: "images/back004_original.png",
     thumbnail: "images/thumbnails/back004_original.jpg"
+  },
+  {
+    id: "back005",
+    name: "ロング・後",
+    category: "backhair",
+    originalFor: "hair005",
+    originalImage: "images/back005_original.png",
+    grayImage: "images/back005_gray.png",
+    image: "images/back005_original.png",
+    thumbnail: "images/thumbnails/back005_original.jpg"
   },
 
   // トップス
@@ -184,8 +202,10 @@ const starterItems = [
   "hair002",
   "hair003",
   "hair004",
+  "hair005",
   "back003",
   "back004",
+  "back005",
   "top001",
   "top002",
   "bottom001",
