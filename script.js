@@ -27,7 +27,7 @@ const items = [
     category: "hair",
     image: "images/hair003.png",
     thumbnail: "images/thumbnails/hair003.jpg",
-    color: "#C879AE"
+    color: "#ffb6e7"
   },
   {
     id: "hair004",
@@ -35,7 +35,7 @@ const items = [
     category: "hair",
     image: "images/hair004.png",
     thumbnail: "images/thumbnails/hair004.jpg",
-    color: "#132da0"
+    color: "#2861be"
   },
 
   // 後ろ髪
