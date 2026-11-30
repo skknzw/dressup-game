@@ -1,19 +1,45 @@
+
+// =========================
 // 衣装・背景データ
+// =========================
+
 const items = [
-  // 髪型
+  // 前髪
   {
     id: "hair001",
     name: "みつあみ",
     category: "hair",
     image: "images/hair001.png",
-    thumbnail: "images/thumbnails/hair001.jpg"
+    thumbnail: "images/thumbnails/hair001.jpg",
+    color: "#b7aa90"
   },
   {
     id: "hair002",
     name: "ツインテール",
     category: "hair",
     image: "images/hair002.png",
-    thumbnail: "images/thumbnails/hair002.jpg"
+    thumbnail: "images/thumbnails/hair002.jpg",
+    color: "#a8bfd1"
+  },
+  {
+    id: "hair003",
+    name: "セミロング・前",
+    category: "hair",
+    image: "images/hair003.png",
+    thumbnail: "images/thumbnails/hair003.jpg",
+    color: "#C879AE"
+  },
+
+  // 後ろ髪
+  {
+    id: "back003",
+    name: "セミロング・後",
+    category: "backhair",
+    originalFor: "hair003",
+    originalImage: "images/back003_original.png",
+    grayImage: "images/back003_gray.png",
+    image: "images/back003_original.png",
+    thumbnail: "images/thumbnails/back003_original.jpg"
   },
 
   // トップス
@@ -130,10 +156,16 @@ const items = [
   }
 ];
 
-// 最初から持っている衣装・背景
+
+// =========================
+// 最初から持っているアイテム
+// =========================
+
 const starterItems = [
   "hair001",
   "hair002",
+  "hair003",
+  "back003",
   "top001",
   "top002",
   "bottom001",
@@ -150,7 +182,11 @@ const starterItems = [
   "room003"
 ];
 
-// 保存済みアイテムを読み込む
+
+// =========================
+// 所持アイテムの保存・読み込み
+// =========================
+
 let savedItems = [];
 
 try {
@@ -165,18 +201,11 @@ try {
   savedItems = [];
 }
 
-// 旧ID inner001 を新ID top002 に移行
-savedItems = savedItems.map(id => {
-  return id === "inner001" ? "top002" : id;
-});
-
-// 初期所持アイテムを統合
 let ownedItems = [...new Set([
   ...starterItems,
   ...savedItems
 ])];
 
-// 保存
 function saveItems() {
   localStorage.setItem(
     "ownedItems",
@@ -186,29 +215,102 @@ function saveItems() {
 
 saveItems();
 
+
+// =========================
 // ベース画像
+// =========================
+
 const baseParts = {
   body: document.getElementById("base-body"),
   arms: document.getElementById("base-arms"),
   legs: document.getElementById("base-legs")
 };
 
-// 背景画像
+
+// =========================
+// 背景レイヤー
+// =========================
+
 const backgroundLayer =
   document.getElementById("background");
 
+
+// =========================
 // 衣装レイヤー
+// =========================
+
 const layers = {
   shoes: document.getElementById("shoes"),
   bottom: document.getElementById("bottom"),
   top: document.getElementById("top"),
   onepiece: document.getElementById("onepiece"),
   outer: document.getElementById("outer"),
+  backhair: document.getElementById("backhair"),
   hair: document.getElementById("hair"),
   accessory: document.getElementById("accessory")
 };
 
+
+// =========================
+// レイヤーの前後関係
+// =========================
+
+// 背景 → 後ろ髪 → 素体 → 衣装 → 前髪 → アクセサリー
+function setLayerOrder() {
+  if (backgroundLayer) {
+    backgroundLayer.style.zIndex = "0";
+  }
+
+  if (layers.backhair) {
+    layers.backhair.style.zIndex = "1";
+  }
+
+  if (baseParts.body) {
+    baseParts.body.style.zIndex = "2";
+  }
+
+  if (baseParts.arms) {
+    baseParts.arms.style.zIndex = "3";
+  }
+
+  if (baseParts.legs) {
+    baseParts.legs.style.zIndex = "3";
+  }
+
+  if (layers.shoes) {
+    layers.shoes.style.zIndex = "4";
+  }
+
+  if (layers.bottom) {
+    layers.bottom.style.zIndex = "6";
+  }
+
+  if (layers.top) {
+    layers.top.style.zIndex = "7";
+  }
+
+  if (layers.onepiece) {
+    layers.onepiece.style.zIndex = "8";
+  }
+
+  if (layers.outer) {
+    layers.outer.style.zIndex = "9";
+  }
+
+  if (layers.hair) {
+    layers.hair.style.zIndex = "11";
+  }
+
+  if (layers.accessory) {
+    layers.accessory.style.zIndex = "12";
+  }
+}
+
+
+// =========================
 // クローゼット関連
+// =========================
+
 const itemsArea = document.getElementById("items");
 const countText = document.getElementById("collection-count");
 
@@ -220,8 +322,11 @@ const resetButton =
 
 let currentCategory = "all";
 
-// トップスとボトムスの前後関係
-// 初期状態ではトップスが手前
+
+// =========================
+// トップス・ボトムスの前後関係
+// =========================
+
 let topBottomFront = "top";
 
 function updateTopBottomOrder() {
@@ -234,21 +339,191 @@ function updateTopBottomOrder() {
   }
 }
 
-// 現在着ている衣装
+
+// =========================
+// 現在着ているアイテム
+// =========================
+
 const equippedItems = {
   shoes: null,
   bottom: null,
   top: null,
   onepiece: null,
   outer: null,
+  backhair: null,
   hair: null,
   accessory: null
 };
 
-// 現在選択している背景
 let equippedBackground = null;
 
+
+// =========================
+// 画像読み込み
+// =========================
+
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+
+    image.onload = () => resolve(image);
+
+    image.onerror = () => {
+      reject(new Error(
+        `画像を読み込めませんでした: ${src}`
+      ));
+    };
+
+    image.src = src;
+  });
+}
+
+
+// =========================
+// HEXカラーをRGBに変換
+// =========================
+
+function hexToRgb(hex) {
+  const normalized = hex.replace("#", "");
+
+  if (!/^[0-9a-fA-F]{6}$/.test(normalized)) {
+    throw new Error(`カラーコードが不正です: ${hex}`);
+  }
+
+  return {
+    r: parseInt(normalized.slice(0, 2), 16),
+    g: parseInt(normalized.slice(2, 4), 16),
+    b: parseInt(normalized.slice(4, 6), 16)
+  };
+}
+
+
+// =========================
+// グレー画像の着色処理
+// =========================
+
+const tintedImageCache = new Map();
+
+async function tintGrayImage(src, color) {
+  const cacheKey = `${src}_${color}`;
+
+  if (tintedImageCache.has(cacheKey)) {
+    return tintedImageCache.get(cacheKey);
+  }
+
+  const image = await loadImage(src);
+
+  const canvas = document.createElement("canvas");
+  canvas.width = image.naturalWidth;
+  canvas.height = image.naturalHeight;
+
+  const context = canvas.getContext("2d", {
+    willReadFrequently: true
+  });
+
+  if (!context) {
+    throw new Error("着色用canvasを作成できませんでした。");
+  }
+
+  context.drawImage(image, 0, 0);
+
+  const imageData = context.getImageData(
+    0,
+    0,
+    canvas.width,
+    canvas.height
+  );
+
+  const pixels = imageData.data;
+  const rgb = hexToRgb(color);
+
+  for (let i = 0; i < pixels.length; i += 4) {
+    // RGB全体から明るさを計算
+    const brightness = (
+      pixels[i] * 0.299 +
+      pixels[i + 1] * 0.587 +
+      pixels[i + 2] * 0.114
+    ) / 255;
+
+    // グレー画像の明暗を残して髪色に変換
+    pixels[i] = Math.round(rgb.r * brightness);
+    pixels[i + 1] = Math.round(rgb.g * brightness);
+    pixels[i + 2] = Math.round(rgb.b * brightness);
+
+    // 透明度は変更しない
+  }
+
+  context.putImageData(imageData, 0, 0);
+
+  const result = canvas.toDataURL("image/png");
+
+  tintedImageCache.set(cacheKey, result);
+
+  return result;
+}
+
+
+// =========================
+// 後ろ髪の表示更新
+// =========================
+
+let backhairUpdateNumber = 0;
+
+async function updateBackhairDisplay() {
+  const backhair = equippedItems.backhair;
+  const hair = equippedItems.hair;
+  const layer = layers.backhair;
+
+  if (!layer) return;
+
+  const updateNumber = ++backhairUpdateNumber;
+
+  if (!backhair || !hair) {
+    layer.removeAttribute("src");
+    return;
+  }
+
+  try {
+    let imageSource;
+
+    // 対応する前髪ならオリジナル画像
+    if (backhair.originalFor === hair.id) {
+      imageSource = backhair.originalImage;
+    } else {
+      // 違う前髪ならグレー画像を前髪の色に着色
+      const hairColor = hair.color || "#C879AE";
+
+      imageSource = await tintGrayImage(
+        backhair.grayImage,
+        hairColor
+      );
+    }
+
+    // 処理中に髪型が変更されていたら古い結果を使わない
+    if (updateNumber !== backhairUpdateNumber) {
+      return;
+    }
+
+    // 画像を読み込んでから表示
+    const loadedImage = await loadImage(imageSource);
+
+    if (updateNumber !== backhairUpdateNumber) {
+      return;
+    }
+
+    layer.src = loadedImage.src;
+
+  } catch (error) {
+    console.error("後ろ髪の表示に失敗しました:", error);
+    layer.removeAttribute("src");
+  }
+}
+
+
+// =========================
 // 初期装備
+// =========================
+
 function setInitialItems() {
   const initialHair = items.find(
     item => item.id === "hair001"
@@ -258,7 +533,17 @@ function setInitialItems() {
     item => item.id === "room001"
   );
 
-  // 初期髪型
+  // 後ろ髪は初期状態では未装備
+  equippedItems.backhair = null;
+
+  // 古い非同期処理を無効化
+  backhairUpdateNumber++;
+
+  if (layers.backhair) {
+    layers.backhair.removeAttribute("src");
+  }
+
+  // 初期前髪
   if (initialHair && layers.hair) {
     layers.hair.src = initialHair.image;
     equippedItems.hair = initialHair;
@@ -271,7 +556,11 @@ function setInitialItems() {
   }
 }
 
-// ベース画像の表示状態を更新
+
+// =========================
+// ベース画像の表示状態
+// =========================
+
 function updateBaseParts() {
   const hiddenParts = new Set();
 
@@ -290,18 +579,19 @@ function updateBaseParts() {
   });
 }
 
+
+// =========================
 // アイテムを着せ替える
+// =========================
+
 function equipItem(item) {
 
-  // 背景の場合
+  // 背景
   if (item.category === "background") {
-
-    // 選択中の背景は脱げない
     if (equippedBackground?.id === item.id) {
       return;
     }
 
-    // 別の背景に切り替える
     backgroundLayer.src = item.image;
     equippedBackground = item;
 
@@ -312,32 +602,51 @@ function equipItem(item) {
 
   if (!layer) return;
 
-  // 髪型の場合
+
+  // 前髪
   if (item.category === "hair") {
 
-    // 選択中の髪型は脱げない
+    // 同じ前髪を再タップしても外れない
     if (equippedItems.hair?.id === item.id) {
       return;
     }
 
-    // 別の髪型に切り替える
     layer.src = item.image;
     equippedItems.hair = item;
+
+    // 前髪変更後に後ろ髪を再描画
+    updateBackhairDisplay();
 
     return;
   }
 
-  // 同じ衣装を再度押したら脱ぐ
+
+  // 後ろ髪
+  if (item.category === "backhair") {
+
+    // 同じ後ろ髪を再タップしても外れない
+    if (equippedItems.backhair?.id === item.id) {
+      return;
+    }
+
+    equippedItems.backhair = item;
+
+    updateBackhairDisplay();
+
+    return;
+  }
+
+
+  // 通常の衣装
   if (equippedItems[item.category]?.id === item.id) {
     layer.removeAttribute("src");
     equippedItems[item.category] = null;
 
   } else {
-    // 違う衣装なら着替える
     layer.src = item.image;
     equippedItems[item.category] = item;
 
-    // トップス・ボトムスをタップした順番で前後変更
+    // トップス・ボトムスの前後関係
     if (
       item.category === "top" ||
       item.category === "bottom"
@@ -350,7 +659,11 @@ function equipItem(item) {
   updateBaseParts();
 }
 
+
+// =========================
 // クローゼットを表示
+// =========================
+
 function renderItems() {
   itemsArea.innerHTML = "";
 
@@ -387,7 +700,11 @@ function renderItems() {
     `所持アイテム：${ownedItems.length}種類`;
 }
 
+
+// =========================
 // カテゴリー切り替え
+// =========================
+
 categoryButtons.forEach(button => {
   button.addEventListener("click", () => {
     currentCategory = button.dataset.category;
@@ -395,13 +712,22 @@ categoryButtons.forEach(button => {
   });
 });
 
+
+// =========================
 // コーデをリセット
+// =========================
+
 resetButton.addEventListener("click", () => {
 
-  // 髪型以外の衣装を外す
+  // 髪以外の衣装を外す
   Object.keys(layers).forEach(category => {
 
-    if (category === "hair") return;
+    if (
+      category === "hair" ||
+      category === "backhair"
+    ) {
+      return;
+    }
 
     const layer = layers[category];
 
@@ -412,17 +738,21 @@ resetButton.addEventListener("click", () => {
     equippedItems[category] = null;
   });
 
-  // トップスとボトムスの前後関係を初期状態に戻す
+  // トップスとボトムスの前後関係を戻す
   topBottomFront = "top";
   updateTopBottomOrder();
 
-  // 初期髪型・背景に戻す
+  // 初期前髪・背景に戻す
   setInitialItems();
 
   updateBaseParts();
 });
 
+
+// =========================
 // QRコードからアイテムを受け取る
+// =========================
+
 const claimArea = document.getElementById("claim-area");
 const claimName = document.getElementById("claim-name");
 const claimButton = document.getElementById("claim-button");
@@ -447,7 +777,6 @@ if (claimItem) {
     claimArea.hidden = false;
 
   } else {
-
     claimName.textContent =
       `${claimItem.name} が届いたよ！`;
 
@@ -469,7 +798,12 @@ if (claimItem) {
   }
 }
 
+
+// =========================
 // 最初の表示
+// =========================
+
+setLayerOrder();
 setInitialItems();
 updateTopBottomOrder();
 updateBaseParts();
@@ -498,6 +832,7 @@ const closeSaveModalButton =
 let currentJpegBlob = null;
 let currentJpegUrl = null;
 
+
 // 画像が読み込まれるまで待つ
 function waitForImage(image) {
   if (image.complete && image.naturalWidth > 0) {
@@ -508,10 +843,13 @@ function waitForImage(image) {
     image.addEventListener("load", resolve, { once: true });
 
     image.addEventListener("error", () => {
-      reject(new Error(`画像を読み込めませんでした: ${image.src}`));
+      reject(new Error(
+        `画像を読み込めませんでした: ${image.src}`
+      ));
     }, { once: true });
   });
 }
+
 
 // CSSのobject-fitに合わせて画像をcanvasへ描画
 function drawImageFitted(context, image, width, height) {
@@ -570,10 +908,14 @@ function drawImageFitted(context, image, width, height) {
   );
 }
 
-// 現在画面に表示されているレイヤーを合成
+
+// 現在表示されているレイヤーを合成
 async function createCoordinateJpeg() {
   const character = document.querySelector(".character");
-  const images = Array.from(character.querySelectorAll("img"));
+
+  const images = Array.from(
+    character.querySelectorAll("img")
+  );
 
   const visibleImages = images.filter(image => {
     return !image.hidden &&
@@ -583,7 +925,6 @@ async function createCoordinateJpeg() {
 
   await Promise.all(visibleImages.map(waitForImage));
 
-  // キャラクターの比率を保った高解像度画像（68:88）
   const canvas = document.createElement("canvas");
   canvas.width = 680;
   canvas.height = 880;
@@ -594,11 +935,9 @@ async function createCoordinateJpeg() {
     throw new Error("画像を作成できませんでした。");
   }
 
-  // JPEGには透明部分がないため、背景色を敷く
   context.fillStyle = "#fff9fb";
   context.fillRect(0, 0, canvas.width, canvas.height);
 
-  // 画面上のz-index順で合成し、同じ値ならHTML順を維持
   const sortedImages = visibleImages
     .map((image, index) => ({
       image,
@@ -626,13 +965,19 @@ async function createCoordinateJpeg() {
       if (blob) {
         resolve(blob);
       } else {
-        reject(new Error("JPEG画像の作成に失敗しました。"));
+        reject(new Error(
+          "JPEG画像の作成に失敗しました。"
+        ));
       }
     }, "image/jpeg", 0.88);
   });
 }
 
-// 「完成」ボタン：合成して大きく表示
+
+// =========================
+// 完成ボタン
+// =========================
+
 saveCoordinateButton.addEventListener("click", async () => {
   saveCoordinateButton.disabled = true;
   saveCoordinateButton.textContent = "画像を作成中…";
@@ -663,7 +1008,11 @@ saveCoordinateButton.addEventListener("click", async () => {
   }
 });
 
+
+// =========================
 // JPEGを端末へ保存
+// =========================
+
 downloadJpegButton.addEventListener("click", () => {
   if (!currentJpegBlob || !currentJpegUrl) return;
 
@@ -676,7 +1025,11 @@ downloadJpegButton.addEventListener("click", () => {
   link.remove();
 });
 
+
+// =========================
 // ポップアップを閉じる
+// =========================
+
 function closeSaveModal() {
   saveModal.hidden = true;
 }

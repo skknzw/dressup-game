@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -19,7 +20,7 @@
 
     <!-- キャラクター表示エリア -->
     <section class="character-panel">
-      <h2>MY COORDINATE</h2>
+      <h2>COORDINATE</h2>
 
       <div class="character">
         <img id="background" class="background-layer" alt="">
@@ -35,7 +36,11 @@
         <img id="top" class="layer" alt="">
         <img id="onepiece" class="layer" alt="">
         <img id="outer" class="layer" alt="">
+
+        <!-- 髪レイヤー：後ろ髪を前髪より後ろに配置 -->
+        <img id="backhair" class="layer" alt="">
         <img id="hair" class="layer" alt="">
+
         <img id="accessory" class="layer" alt="">
       </div>
 
@@ -47,7 +52,7 @@
 
     <!-- クローゼットエリア -->
     <section class="closet-panel">
-      <h2>MY CLOSET</h2>
+      <h2>CLOSET</h2>
 
       <p id="collection-count">所持アイテム：0種類</p>
 
@@ -55,7 +60,8 @@
       <nav id="categories">
         <button data-category="all">全部</button>
         <button data-category="background">背景</button>
-        <button data-category="hair">髪型</button>
+        <button data-category="hair">前髪</button>
+        <button data-category="backhair">後ろ髪</button>
         <button data-category="top">トップス</button>
         <button data-category="bottom">ボトムス</button>
         <button data-category="onepiece">ワンピース</button>
